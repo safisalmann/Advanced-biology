@@ -1,0 +1,6 @@
+{
+  "name": "Advanced Biology — মেডিকেল ও বায়োলজি কোচিং",
+  "description": "Bangla-first mobile PWA for Advanced Biology coaching featuring Medical 2026 success gallery, batch schedules, online MCQ exams with timer and negative marking, and an admin panel powered by Firebase Firestore.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

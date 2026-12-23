@@ -1,0 +1,278 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Trusted administrator grant document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the administrator."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Verified email address of the administrator."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Administrator role identifier."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "AdminSettings": {
+      "title": "AdminSettings",
+      "description": "Protected coaching admin settings including optional secondary PIN hash.",
+      "type": "object",
+      "properties": {
+        "pinEnabled": {
+          "type": "boolean",
+          "description": "Whether the secondary admin PIN screen is enabled."
+        },
+        "pinHash": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "SHA-256 hex digest of the optional admin PIN."
+        },
+        "coachingPhone": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Contact helpline number."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": ["pinEnabled", "pinHash", "updatedAt"]
+    },
+    "Exam": {
+      "title": "Exam",
+      "description": "Online Bangla MCQ exam created by an administrator containing 5 to 100 questions.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160,
+          "description": "Exam title in Bangla or English."
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Subject or chapter topic."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Short exam instructions or syllabus summary."
+        },
+        "startTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Exam opening timestamp (ISO-8601 string or Firestore timestamp)."
+        },
+        "endTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Exam closing timestamp."
+        },
+        "durationMinutes": {
+          "type": "number",
+          "description": "Exam timer length in minutes (1 to 180)."
+        },
+        "negativeMarking": {
+          "type": "boolean",
+          "description": "Whether negative marking is enabled."
+        },
+        "negativeMarkValue": {
+          "type": "number",
+          "description": "Deduction per wrong answer (0 to 5)."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Whether the exam is visible in the student portal."
+        },
+        "questionCount": {
+          "type": "number",
+          "description": "Number of MCQ questions (5 to 100)."
+        },
+        "questions": {
+          "type": "array",
+          "description": "Bounded array of 5 to 100 MCQ question maps with question, options[4], correctIndex, and explanation."
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the admin who created the exam."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "title",
+        "subject",
+        "description",
+        "startTime",
+        "endTime",
+        "durationMinutes",
+        "negativeMarking",
+        "negativeMarkValue",
+        "isPublished",
+        "questionCount",
+        "questions",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ExamResult": {
+      "title": "ExamResult",
+      "description": "Submitted student MCQ exam attempt stored in Firestore.",
+      "type": "object",
+      "properties": {
+        "examId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Referenced exam document ID."
+        },
+        "examTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160,
+          "description": "Snapshot title of the exam."
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated student UID."
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Student full name entered before starting."
+        },
+        "rollNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Student roll number entered before starting."
+        },
+        "score": {
+          "type": "number",
+          "description": "Final net score after negative mark deductions."
+        },
+        "maxScore": {
+          "type": "number",
+          "description": "Total number of questions / maximum possible score."
+        },
+        "correctCount": {
+          "type": "number",
+          "description": "Count of correctly answered questions."
+        },
+        "wrongCount": {
+          "type": "number",
+          "description": "Count of incorrectly answered questions."
+        },
+        "unansweredCount": {
+          "type": "number",
+          "description": "Count of skipped questions."
+        },
+        "negativeMarks": {
+          "type": "number",
+          "description": "Total marks deducted due to wrong answers."
+        },
+        "negativeMarking": {
+          "type": "boolean",
+          "description": "Whether negative marking applied to this attempt."
+        },
+        "negativeMarkValue": {
+          "type": "number",
+          "description": "Per-wrong-answer deduction applied."
+        },
+        "answers": {
+          "type": "array",
+          "description": "Selected option indices (-1 for unanswered, 0-3 for choices), length 5 to 100."
+        },
+        "timeTakenSeconds": {
+          "type": "number",
+          "description": "Seconds elapsed from exam start to submission."
+        },
+        "autoSubmitted": {
+          "type": "boolean",
+          "description": "Whether submission occurred automatically when the timer ended."
+        },
+        "submittedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of exam submission."
+        }
+      },
+      "required": [
+        "examId",
+        "examTitle",
+        "userId",
+        "studentName",
+        "rollNumber",
+        "score",
+        "maxScore",
+        "correctCount",
+        "wrongCount",
+        "unansweredCount",
+        "negativeMarks",
+        "negativeMarking",
+        "negativeMarkValue",
+        "answers",
+        "timeTakenSeconds",
+        "autoSubmitted",
+        "submittedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Verified administrator allowlist documents keyed by Auth UID."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AdminSettings" },
+      "description": "Admin-only application configuration including optional secondary PIN hash."
+    },
+    "/exams/{examId}": {
+      "schema": { "$ref": "#/entities/Exam" },
+      "description": "Online Bangla MCQ exams with schedule window, timer, negative marking, and 5 to 100 questions."
+    },
+    "/results/{resultId}": {
+      "schema": { "$ref": "#/entities/ExamResult" },
+      "description": "Submitted student exam attempts with score breakdown, negative marks, and locked answer selections."
+    }
+  }
+}
