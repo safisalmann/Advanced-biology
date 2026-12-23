@@ -24,22 +24,13 @@ import { SAMPLE_BIOLOGY_EXAMS } from '../data/coachingData';
 
 const EXAMS_COLLECTION = 'exams';
 const RESULTS_COLLECTION = 'results';
-const ADMINS_COLLECTION = 'admins';
 const SETTINGS_COLLECTION = 'settings';
 const ADMIN_SETTINGS_DOC_ID = 'admin_config';
 
 export async function checkUserIsAdmin(): Promise<boolean> {
   const user = auth.currentUser;
   if (!user || !user.emailVerified) return false;
-  if (isBootstrapAdmin(user)) return true;
-
-  const path = `${ADMINS_COLLECTION}/${user.uid}`;
-  try {
-    const snap = await getDoc(doc(db, ADMINS_COLLECTION, user.uid));
-    return snap.exists() && snap.data()?.role === 'admin';
-  } catch {
-    return false;
-  }
+  return isBootstrapAdmin(user);
 }
 
 export async function fetchPublishedExams(): Promise<ExamDoc[]> {

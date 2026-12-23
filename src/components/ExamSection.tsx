@@ -24,7 +24,7 @@ import {
   toBanglaOptionLabel,
 } from '../lib/examUtils';
 import { fetchMyResults, fetchPublishedExams, submitExamResult } from '../lib/firestoreService';
-import { signInWithGoogle } from '../lib/firebase';
+import { formatAuthErrorBn, signInWithGoogle } from '../lib/firebase';
 
 interface ExamSectionProps {
   user: User | null;
@@ -238,8 +238,8 @@ export const ExamSection: React.FC<ExamSectionProps> = ({ user, authReady }) => 
     setEntryError('');
     try {
       await signInWithGoogle();
-    } catch {
-      setEntryError('গুগল সাইন-ইন সম্পন্ন হয়নি। পপআপ অনুমতি দিয়ে আবার চেষ্টা করুন।');
+    } catch (err) {
+      setEntryError(formatAuthErrorBn(err));
     } finally {
       setSigningIn(false);
     }
@@ -764,6 +764,11 @@ export const ExamSection: React.FC<ExamSectionProps> = ({ user, authReady }) => 
             </div>
           )}
         </div>
+        {entryError && !selectedExam && (
+          <div className="mt-3 rounded-xl bg-rose-50 border border-rose-200 px-4 py-2.5 text-xs text-rose-800 leading-relaxed">
+            {entryError}
+          </div>
+        )}
 
         {tab === 'exams' ? (
           <div className="mt-8">

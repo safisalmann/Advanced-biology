@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import type { AppPage } from './types';
-import { auth, testConnection } from './lib/firebase';
+import { auth, resolveRedirectSignIn, testConnection } from './lib/firebase';
 import { checkUserIsAdmin } from './lib/firestoreService';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
@@ -20,9 +20,10 @@ export default function App() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [checkingAdmin, setCheckingAdmin] = useState(false);
 
-  // Startup connection validation
+  // Startup connection validation & redirect login completion
   useEffect(() => {
     void testConnection();
+    void resolveRedirectSignIn();
   }, []);
 
   // Auth readiness gate

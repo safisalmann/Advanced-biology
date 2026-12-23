@@ -36,7 +36,7 @@ import {
   getExamWindowStatus,
   sha256Hex,
 } from '../lib/examUtils';
-import { signInWithGoogle, signOutUser } from '../lib/firebase';
+import { formatAuthErrorBn, signInWithGoogle, signInWithGoogleRedirect, signOutUser } from '../lib/firebase';
 import { McqMaker } from './McqMaker';
 import { AdminSetupGuide } from './AdminSetupGuide';
 
@@ -115,9 +115,20 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     setErrorMessage('');
     try {
       await signInWithGoogle();
-    } catch {
-      setErrorMessage('গুগল সাইন-ইন সম্পন্ন হয়নি।');
+    } catch (err) {
+      setErrorMessage(formatAuthErrorBn(err));
     } finally {
+      setSigningIn(false);
+    }
+  };
+
+  const handleRedirectSignIn = async () => {
+    setSigningIn(true);
+    setErrorMessage('');
+    try {
+      await signInWithGoogleRedirect();
+    } catch (err) {
+      setErrorMessage(formatAuthErrorBn(err));
       setSigningIn(false);
     }
   };
@@ -225,9 +236,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           </div>
           <h1 className="mt-4 text-2xl font-bold text-slate-900">অ্যাডমিন প্যানেল লগইন</h1>
           <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-            পরীক্ষা তৈরি, প্রশ্ন সম্পাদনা এবং ফলাফল শিট দেখার জন্য অনুমোদিত গুগল অ্যাকাউন্ট দিয়ে সাইন-ইন করুন।
+            শুধুমাত্র অনুমোদিত অ্যাডমিন অ্যাকাউন্ট (<strong>safisalmann@gmail.com</strong>) দিয়ে সাইন-ইন করুন।
           </p>
-          {errorMessage && <p className="mt-3 text-xs text-rose-700">{errorMessage}</p>}
+          {errorMessage && (
+            <div className="mt-4 rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-800 leading-relaxed text-left">
+              {errorMessage}
+            </div>
+          )}
           <button
             type="button"
             disabled={signingIn}
@@ -239,8 +254,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           </button>
           <button
             type="button"
+            disabled={signingIn}
+            onClick={() => void handleRedirectSignIn()}
+            className="mt-2.5 w-full min-h-[44px] rounded-xl border border-slate-300 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+          >
+            পপআপ বন্ধ হয়ে গেলে Redirect দিয়ে লগইন করুন
+          </button>
+          <button
+            type="button"
             onClick={onBackHome}
-            className="mt-3 w-full min-h-[42px] rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 cursor-pointer"
+            className="mt-2 w-full min-h-[42px] rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 cursor-pointer"
           >
             হোম পেজে ফিরে যান
           </button>

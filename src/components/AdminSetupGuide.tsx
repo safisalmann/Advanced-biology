@@ -17,10 +17,7 @@ service cloud.firestore {
       return request.auth != null && request.auth.token.email_verified == true;
     }
     function isAdmin() {
-      return isVerified() && (
-        request.auth.token.email == 'safisalmann@gmail.com' ||
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-      );
+      return isVerified() && request.auth.token.email == 'safisalmann@gmail.com';
     }
 
     match /exams/{examId} {
@@ -182,7 +179,8 @@ export const AdminSetupGuide: React.FC<AdminSetupGuideProps> = ({
         <ol className="space-y-2 text-sm text-slate-700 leading-relaxed list-decimal list-inside">
           <li>এই প্রজেক্টটি ইতিমধ্যেই Firebase প্রকল্প <strong>{firebaseConfig.projectId}</strong>-এর সাথে যুক্ত আছে।</li>
           <li>নিজের আলাদা Firebase প্রজেক্ট বা Vercel-এ হোস্ট করতে চাইলে <code>firebase-applet-config.json</code> ফাইলে Firebase Console → Project Settings → Web App কনফিগারেশন কী বসান।</li>
-          <li>Firebase Console → Authentication → Sign-in method থেকে <strong>Google</strong> চালু করুন এবং আপনার Vercel ডোমেইনটি Authorized Domains-এ যুক্ত করুন।</li>
+          <li>Firebase Console → Authentication → Settings → <strong>Authorized domains</strong>-এ অবশ্যই <code>advanced-biology.vercel.app</code> যুক্ত করুন (এবং Google Sign-in চালু রাখুন)।</li>
+          <li>অ্যাডমিন অ্যাক্সেস শুধুমাত্র <strong>safisalmann@gmail.com</strong> অ্যাকাউন্টের জন্য সীমাবদ্ধ করা হয়েছে।</li>
           <li>ভবিষ্যতে Android APK বানাতে চাইলে Bubblewrap বা Capacitor ব্যবহার করে আপনার ডিপ্লয়েড HTTPS URL (PWA Manifest সহ) র‍্যাপ করুন।</li>
         </ol>
 
