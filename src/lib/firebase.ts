@@ -114,11 +114,11 @@ export function formatAuthErrorBn(error: unknown): string {
 
   switch (code) {
     case 'auth/unauthorized-domain':
-      return `এই ডোমেইনটি (${host}) এখনো Firebase Authorized Domains-এ যুক্ত করা হয়নি। Firebase Console → Authentication → Settings → Authorized domains-এ "${host}" এবং "${ALLOWED_PRODUCTION_DOMAIN}" যুক্ত করুন।`;
+      return `এই ডোমেইনটি (${host}) এখনো Firebase Authorized Domains-এ যুক্ত করা হয়নি। console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/settings এ গিয়ে Authorized domains-এ "${host}" এবং "${ALLOWED_PRODUCTION_DOMAIN}" যুক্ত করুন।`;
     case 'auth/popup-blocked':
-      return 'ব্রাউজার সাইন-ইন পপআপ ব্লক করেছে। পপআপ অনুমতি দিন অথবা নিচের “Redirect দিয়ে সাইন-ইন” বাটনে ক্লিক করুন।';
+      return 'ব্রাউজার সাইন-ইন পপআপ ব্লক করেছে। পপআপ অনুমতি দিন অথবা নিচের “Redirect দিয়ে লগইন” বাটনে ক্লিক করুন।';
     case 'auth/popup-closed-by-user':
-      return 'সাইন-ইন উইন্ডো বন্ধ হয়ে গেছে (অথবা ব্রাউজার/ডোমেইন সীমাবদ্ধতার কারণে সাথে সাথে বন্ধ হয়েছে)। আবার চেষ্টা করুন অথবা নিচের “Redirect দিয়ে সাইন-ইন” ব্যবহার করুন।';
+      return `সাইন-ইন উইন্ডো বন্ধ হয়ে গেছে (অথবা "${host}" ডোমেইনটি Firebase Authorized Domains-এ না থাকায় সাথে সাথে বন্ধ হয়েছে)। আবার চেষ্টা করুন অথবা নিচের “Redirect দিয়ে লগইন” ব্যবহার করুন।`;
     case 'auth/cancelled-popup-request':
       return 'আগের সাইন-ইন অনুরোধটি বাতিল হয়েছে। দয়া করে একবার ক্লিক করে অপেক্ষা করুন।';
     case 'auth/operation-not-allowed':
