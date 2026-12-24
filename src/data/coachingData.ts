@@ -5,7 +5,7 @@ export const BRAND_ASSETS = {
   mentorCutout: '/assets/aistudio/Saqlayeen_Saqib_bg_removed_5ba907eb.png',
   mentorPortrait: '/assets/aistudio/Saqlayeen_Saqib_17298b44.jpg',
   eventPoster: '/assets/aistudio/Event_1_0cb4d09b.jpg',
-  batchPoster: '/assets/aistudio/Batch_Time_f49d393f.jpg',
+  eventDataPoster: '/assets/aistudio/Even_1_data_3eeec356.jpg',
 };
 
 export const MENTOR_MESSAGE = {
@@ -149,23 +149,74 @@ export const MEDICAL_2026_STUDENTS: SuccessStudent[] = [
 export const COACHING_EVENTS: CoachingEvent[] = [
   {
     id: 'ev-1',
-    title: 'Meet The Stars — Pre-Medical Super 60 Batch',
+    title: 'Meet The Stars — Pre Medical Super 60 Batch',
+    subtitle: 'জাতীয় মেধায় ৪র্থ সহ ঢাকা মেডিকেলে চান্সপ্রাপ্ত শিক্ষার্থীদের সাথে মতবিনিময় ও Guideline সেশন',
     dateLabel: '২৫ ডিসেম্বর, শুক্রবার',
     timeLabel: 'বিকাল ৩:০০টা',
     location: 'হোটেল ক্যাসেল সালাম, খুলনা',
     category: 'মতবিনিময় ও গাইডলাইন সেশন',
     summary:
-      "জাতীয় মেধায় ৪র্থ সহ ঢাকা মেডিকেল কলেজে চান্সপ্রাপ্ত শিক্ষার্থীদের সাথে মতবিনিময়। HSC'27 (জিনতত্ত্ব ও বিবর্তন, জীবপ্রযুক্তি — ৩০ মার্কের MCQ) এবং HSC'28 (রুইমাছ ও হাইড্রা — ৩০ মার্কের MCQ)। উভয় ব্যাচে ১ম–৫০তম পর্যন্ত মোট ১০০ জনের জন্য নিশ্চিত ক্রেস্ট ও পুরস্কার!",
-  },
-  {
-    id: 'ev-2',
-    title: "HSC'28 Zero Batch (সম্পূর্ণ নতুন ব্যাচ)",
-    dateLabel: '১লা অক্টোবর, বৃহস্পতিবার থেকে শুরু',
-    timeLabel: 'রবি · মঙ্গল · বৃহস্পতি — বিকাল ৩:০০ – ৪:০০টা',
-    location: '48/4, Ahsan Ahmed Road, PTI Mor, Khulna',
-    category: 'নতুন ব্যাচ ভর্তি',
-    summary:
-      'বেসিক কনসেপ্ট, ৩ডি ভিজুয়াল প্রেজেন্টেশন, স্মার্ট বোর্ড ক্লাস ও স্মার্ট ট্রিক্সসহ শুরু থেকেই Biology + Medical প্রস্তুতি।',
+      "জাতীয় মেধায় ৪র্থ সহ ঢাকা মেডিকেল কলেজে চান্সপ্রাপ্ত শিক্ষার্থীদের সাথে মতবিনিময় ও গাইডলাইন সেশন। HSC'27 (জিনতত্ত্ব ও বিবর্তন, জীবপ্রযুক্তি) এবং HSC'28 (রুইমাছ ও হাইড্রা) ব্যাচে ৩০ মার্কের MCQ ও মোট ১০০ জনের জন্য নিশ্চিত ক্রেস্ট ও পুরস্কার।",
+    posterImage: '/assets/aistudio/Event_1_0cb4d09b.jpg',
+    detailImage: '/assets/aistudio/Even_1_data_3eeec356.jpg',
+    mcqTopics: [
+      { batch: "HSC'28", syllabus: 'রুইমাছ ও হাইড্রা (৩০ মার্কের MCQ)' },
+      { batch: "HSC'27", syllabus: 'জিনতত্ত্ব ও বিবর্তন, জীবপ্রযুক্তি (৩০ মার্কের MCQ)' },
+    ],
+    prizes: [
+      '১ম – ৫ম স্থান: আকর্ষণীয় ক্রেস্ট + ৫০০/-',
+      '৬ষ্ঠ – ২০তম স্থান: ক্রেস্ট + ২০০/-',
+      '২১তম – ৫০তম স্থান: ক্রেস্ট + ১০০/-',
+      'উভয় ব্যাচে আলাদাভাবে মোট ১০০ জনের জন্য নিশ্চিত পুরস্কার',
+    ],
+    guests: [
+      {
+        name: 'ডা. হাদিউর রহমান সিয়াম',
+        role: 'Chief Guest',
+        credentials: 'MBBS, Dhaka Medical College · BCS (Health), FCPS (Medicine) · Advisor, DMC SCHOLAR',
+        isChiefGuest: true,
+      },
+      {
+        name: 'ডা. সাকলাইন সাকিব',
+        role: 'Director, ADVANCED BIOLOGY',
+        credentials: 'MBBS, খুলনা মেডিকেল কলেজ · Asst. Director, DMC SCHOLAR',
+      },
+      {
+        name: 'ডা. মেহেদী রায়হান হৃদয়',
+        role: 'Special Guest',
+        credentials: 'MBBS, KMC · Asst. Director, DMC SCHOLAR',
+      },
+      {
+        name: 'মাহিন রহমান',
+        role: 'Special Guest',
+        credentials: 'BSc, KU · Asst. Director, DMC SCHOLAR',
+      },
+    ],
+    achievers: [
+      { merit: '৪র্থ', name: 'হাফসা আক্তার' },
+      { merit: '১১তম', name: 'অভিজিৎ স্বর্ণকর' },
+      { merit: '১২তম', name: 'লামিয়া আক্তার' },
+      { merit: '১৭তম', name: 'আব্দুল্লাহ আল-নোমান' },
+      { merit: '২৩তম', name: 'মেহেরাব নির্ঝর' },
+      { merit: '৫৯তম', name: 'ইব্রাহিম ইমন' },
+      { merit: '৬৩তম', name: 'তাসমিয়া তাসনিম ত্বাহা' },
+      { merit: '৭২তম', name: 'নওশীন তারিন' },
+      { merit: '১০৩তম', name: 'স্বর্ণালী কুণ্ডু' },
+      { merit: '১০৪তম', name: 'ইজনিউল্লাহ মুরসালিন' },
+      { merit: '১৩২তম', name: 'হালিমাতুস সাদিয়া' },
+      { merit: '১৩৯তম', name: 'মালিহা মেহনাজ বিভা' },
+      { merit: '১৪৫তম', name: 'আয়েশা আশা' },
+      { merit: '১৪৭তম', name: 'মাহিয়া জান্নাতি মাহি' },
+      { merit: '১৭৪তম', name: 'ইসতি' },
+      { merit: '২০১তম', name: 'গাজী আতিক ফারহান' },
+      { merit: '২০৬তম', name: 'মৌমিতা হুই চৌধুরী' },
+      { merit: '২২৫তম', name: 'মালিহা তাসনিম' },
+    ],
+    contacts: [
+      '01883 131 120 (Office)',
+      '01986 923 144 (Sir)',
+      '৪৮/ঘ, আহসান আহমেদ রোড (Rooster King এর পাশের গলি)',
+    ],
   },
 ];
 

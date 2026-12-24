@@ -140,20 +140,17 @@ export const Footer: React.FC<FooterProps> = ({ onNavigatePage, onScrollToSectio
               <button type="button" onClick={() => onScrollToSection('events')} className="text-left hover:text-emerald-800 cursor-pointer">
                 ইভেন্ট
               </button>
-              <button type="button" onClick={() => onScrollToSection('exams')} className="text-left hover:text-emerald-800 cursor-pointer">
+              <button type="button" onClick={() => onNavigatePage('exam')} className="text-left hover:text-emerald-800 cursor-pointer">
                 অনলাইন পরীক্ষা
               </button>
               <button type="button" onClick={() => onScrollToSection('batch-time')} className="text-left hover:text-emerald-800 cursor-pointer">
                 ব্যাচ সময়সূচি
               </button>
-              <button type="button" onClick={() => onScrollToSection('about')} className="text-left hover:text-emerald-800 cursor-pointer">
-                আমাদের সম্পর্কে
-              </button>
               <button type="button" onClick={() => onScrollToSection('contact')} className="text-left hover:text-emerald-800 cursor-pointer">
                 যোগাযোগ
               </button>
-              <button type="button" onClick={() => onNavigatePage('admin')} className="text-left hover:text-emerald-800 cursor-pointer">
-                অ্যাডমিন প্যানেল
+              <button type="button" onClick={() => onNavigatePage('login')} className="text-left hover:text-emerald-800 cursor-pointer">
+                লগইন / ড্যাশবোর্ড
               </button>
             </div>
           </div>

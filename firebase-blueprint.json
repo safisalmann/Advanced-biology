@@ -182,9 +182,15 @@
         },
         "rollNumber": {
           "type": "string",
-          "minLength": 1,
+          "minLength": 0,
           "maxLength": 40,
-          "description": "Student roll number entered before starting."
+          "description": "Optional student roll number entered before starting."
+        },
+        "mobileNumber": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 24,
+          "description": "Mandatory student mobile number entered before starting."
         },
         "score": {
           "type": "number",
@@ -242,6 +248,7 @@
         "userId",
         "studentName",
         "rollNumber",
+        "mobileNumber",
         "score",
         "maxScore",
         "correctCount",
@@ -255,6 +262,99 @@
         "autoSubmitted",
         "submittedAt"
       ]
+    },
+    "Material": {
+      "title": "Material",
+      "description": "Study material resource (notes, PDFs, videos, links) posted by admin for logged-in students.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "url": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 500
+        },
+        "type": {
+          "type": "string",
+          "enum": ["pdf", "video", "note", "link"]
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["title", "subject", "description", "url", "type", "createdBy", "createdAt"]
+    },
+    "ClassResult": {
+      "title": "ClassResult",
+      "description": "Offline class test result row posted by admin (no PII such as phone or email).",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "rollNumber": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "score": {
+          "type": "number"
+        },
+        "totalMarks": {
+          "type": "number"
+        },
+        "rank": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "examDate": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["title", "subject", "studentName", "rollNumber", "score", "totalMarks", "rank", "examDate", "createdBy", "createdAt"]
     }
   },
   "firestore": {
@@ -272,7 +372,15 @@
     },
     "/results/{resultId}": {
       "schema": { "$ref": "#/entities/ExamResult" },
-      "description": "Submitted student exam attempts with score breakdown, negative marks, and locked answer selections."
+      "description": "Submitted student exam attempts with score breakdown, negative marks, mobile number, and locked answer selections."
+    },
+    "/materials/{materialId}": {
+      "schema": { "$ref": "#/entities/Material" },
+      "description": "Study materials (notes, PDFs, videos, links) for authenticated students."
+    },
+    "/classResults/{classResultId}": {
+      "schema": { "$ref": "#/entities/ClassResult" },
+      "description": "Admin-posted offline class test results visible to authenticated students."
     }
   }
 }

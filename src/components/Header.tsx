@@ -20,9 +20,7 @@ interface HeaderProps {
 
 const SECTION_LINKS: Array<{ id: string; label: string }> = [
   { id: 'events', label: 'ইভেন্ট' },
-  { id: 'exams', label: 'পরীক্ষা' },
   { id: 'batch-time', label: 'ব্যাচ সময়' },
-  { id: 'about', label: 'আমাদের সম্পর্কে' },
   { id: 'contact', label: 'যোগাযোগ' },
 ];
 
@@ -89,6 +87,17 @@ export const Header: React.FC<HeaderProps> = ({
             >
               মেডিকেল ২০২৬
             </button>
+            <button
+              type="button"
+              onClick={() => handleNavPage('exam')}
+              className={`py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer border-b-2 ${
+                currentPage === 'exam'
+                  ? 'border-emerald-800 text-emerald-900'
+                  : 'border-transparent hover:text-slate-900'
+              }`}
+            >
+              পরীক্ষা
+            </button>
             {SECTION_LINKS.map((link) => (
               <button
                 key={link.id}
@@ -112,14 +121,14 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
             <button
               type="button"
-              onClick={() => handleNavPage('admin')}
+              onClick={() => handleNavPage('login')}
               className={`hidden lg:inline-flex min-h-[38px] items-center justify-center rounded-xl px-4 text-sm font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                currentPage === 'admin'
+                currentPage === 'login' || currentPage === 'admin'
                   ? 'bg-slate-900 text-white'
                   : 'bg-emerald-800 text-white hover:bg-emerald-900'
               }`}
             >
-              অ্যাডমিন
+              লগইন
             </button>
             <button
               type="button"
@@ -168,6 +177,15 @@ export const Header: React.FC<HeaderProps> = ({
                 >
                   মেডিকেল ২০২৬ সাফল্য
                 </button>
+                <button
+                  type="button"
+                  onClick={() => handleNavPage('exam')}
+                  className={`flex w-full min-h-[46px] items-center rounded-xl px-3.5 text-sm font-medium cursor-pointer ${
+                    currentPage === 'exam' ? 'bg-emerald-50 text-emerald-900' : 'text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  অনলাইন পরীক্ষা
+                </button>
               </div>
 
               <div className="my-4 border-t border-slate-100" />
@@ -188,12 +206,14 @@ export const Header: React.FC<HeaderProps> = ({
               <div className="my-4 border-t border-slate-100" />
               <button
                 type="button"
-                onClick={() => handleNavPage('admin')}
+                onClick={() => handleNavPage('login')}
                 className={`flex w-full min-h-[46px] items-center rounded-xl px-3.5 text-sm font-medium cursor-pointer ${
-                  currentPage === 'admin' ? 'bg-slate-900 text-white' : 'bg-emerald-800 text-white hover:bg-emerald-900'
+                  currentPage === 'login' || currentPage === 'admin'
+                    ? 'bg-slate-900 text-white'
+                    : 'bg-emerald-800 text-white hover:bg-emerald-900'
                 }`}
               >
-                অ্যাডমিন প্যানেল
+                লগইন
               </button>
 
               <div className="mt-4 px-1 sm:hidden">
@@ -225,14 +245,12 @@ export const Header: React.FC<HeaderProps> = ({
 
           <button
             type="button"
-            onClick={() => handleScroll('exams')}
+            onClick={() => handleNavPage('exam')}
             className={`flex h-full flex-col items-center justify-center gap-0.5 cursor-pointer ${
-              currentPage === 'home' && activeSection === 'exams'
-                ? 'text-emerald-800'
-                : 'text-slate-500'
+              currentPage === 'exam' ? 'text-emerald-800' : 'text-slate-500'
             }`}
           >
-            <ClipboardCheck className="h-5 w-5" strokeWidth={currentPage === 'home' && activeSection === 'exams' ? 2.4 : 1.8} />
+            <ClipboardCheck className="h-5 w-5" strokeWidth={currentPage === 'exam' ? 2.4 : 1.8} />
             <span className="text-[11px] font-medium whitespace-nowrap">পরীক্ষা</span>
           </button>
 
@@ -249,13 +267,13 @@ export const Header: React.FC<HeaderProps> = ({
 
           <button
             type="button"
-            onClick={() => handleNavPage('admin')}
+            onClick={() => handleNavPage('login')}
             className={`flex h-full flex-col items-center justify-center gap-0.5 cursor-pointer ${
-              currentPage === 'admin' ? 'text-emerald-800' : 'text-slate-500'
+              currentPage === 'login' || currentPage === 'admin' ? 'text-emerald-800' : 'text-slate-500'
             }`}
           >
-            <ShieldCheck className="h-5 w-5" strokeWidth={currentPage === 'admin' ? 2.4 : 1.8} />
-            <span className="text-[11px] font-medium whitespace-nowrap">অ্যাডমিন</span>
+            <ShieldCheck className="h-5 w-5" strokeWidth={currentPage === 'login' || currentPage === 'admin' ? 2.4 : 1.8} />
+            <span className="text-[11px] font-medium whitespace-nowrap">লগইন</span>
           </button>
         </div>
       </nav>

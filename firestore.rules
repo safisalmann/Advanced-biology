@@ -75,13 +75,13 @@ service cloud.firestore {
 
     function isValidExamResult(data) {
       return data.keys().hasAll([
-        'examId', 'examTitle', 'userId', 'studentName', 'rollNumber',
+        'examId', 'examTitle', 'userId', 'studentName', 'rollNumber', 'mobileNumber',
         'score', 'maxScore', 'correctCount', 'wrongCount', 'unansweredCount',
         'negativeMarks', 'negativeMarking', 'negativeMarkValue',
         'answers', 'timeTakenSeconds', 'autoSubmitted', 'submittedAt'
       ]) &&
       data.keys().hasOnly([
-        'examId', 'examTitle', 'userId', 'studentName', 'rollNumber',
+        'examId', 'examTitle', 'userId', 'studentName', 'rollNumber', 'mobileNumber',
         'score', 'maxScore', 'correctCount', 'wrongCount', 'unansweredCount',
         'negativeMarks', 'negativeMarking', 'negativeMarkValue',
         'answers', 'timeTakenSeconds', 'autoSubmitted', 'submittedAt'
@@ -90,7 +90,8 @@ service cloud.firestore {
       data.examTitle is string && data.examTitle.size() >= 2 && data.examTitle.size() <= 160 &&
       isValidId(data.userId) &&
       data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 100 &&
-      data.rollNumber is string && data.rollNumber.size() >= 1 && data.rollNumber.size() <= 40 &&
+      data.rollNumber is string && data.rollNumber.size() <= 40 &&
+      data.mobileNumber is string && data.mobileNumber.size() >= 6 && data.mobileNumber.size() <= 24 &&
       data.score is number && data.score >= -500 && data.score <= 100 &&
       data.maxScore is number && data.maxScore >= 5 && data.maxScore <= 100 &&
       data.correctCount is number && data.correctCount >= 0 && data.correctCount <= data.maxScore &&
@@ -105,6 +106,44 @@ service cloud.firestore {
       data.timeTakenSeconds is number && data.timeTakenSeconds >= 0 && data.timeTakenSeconds <= 21600 &&
       data.autoSubmitted is bool &&
       data.submittedAt is timestamp;
+    }
+
+    function isValidMaterial(data) {
+      return data.keys().hasAll([
+        'title', 'subject', 'description', 'url', 'type', 'createdBy', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'title', 'subject', 'description', 'url', 'type', 'createdBy', 'createdAt'
+      ]) &&
+      data.title is string && data.title.size() >= 2 && data.title.size() <= 160 &&
+      data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 100 &&
+      data.description is string && data.description.size() <= 500 &&
+      data.url is string && data.url.size() >= 8 && data.url.size() <= 500 &&
+      data.url.matches('^https://.*') &&
+      data.type in ['pdf', 'video', 'note', 'link'] &&
+      isValidId(data.createdBy) &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidClassResult(data) {
+      return data.keys().hasAll([
+        'title', 'subject', 'studentName', 'rollNumber', 'score',
+        'totalMarks', 'rank', 'examDate', 'createdBy', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'title', 'subject', 'studentName', 'rollNumber', 'score',
+        'totalMarks', 'rank', 'examDate', 'createdBy', 'createdAt'
+      ]) &&
+      data.title is string && data.title.size() >= 2 && data.title.size() <= 160 &&
+      data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 100 &&
+      data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 100 &&
+      data.rollNumber is string && data.rollNumber.size() <= 40 &&
+      data.score is number && data.score >= -100 && data.score <= 500 &&
+      data.totalMarks is number && data.totalMarks >= 1 && data.totalMarks <= 500 &&
+      data.rank is string && data.rank.size() <= 40 &&
+      data.examDate is string && data.examDate.size() <= 40 &&
+      isValidId(data.createdBy) &&
+      data.createdAt is timestamp;
     }
 
     // ---------- /admins/{adminId} (Disabled: strictly safisalmann@gmail.com only) ----------
@@ -168,6 +207,32 @@ service cloud.firestore {
         get(/databases/$(database)/documents/exams/$(incoming().examId)).data.isPublished == true;
       allow update: if false;
       allow delete: if isAdmin() && isValidId(resultId);
+    }
+
+    // ---------- /materials/{materialId} ----------
+    match /materials/{materialId} {
+      allow get: if isValidId(materialId) && isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if isAdmin() &&
+        isValidId(materialId) &&
+        isValidMaterial(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(materialId);
+    }
+
+    // ---------- /classResults/{classResultId} ----------
+    match /classResults/{classResultId} {
+      allow get: if isValidId(classResultId) && isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if isAdmin() &&
+        isValidId(classResultId) &&
+        isValidClassResult(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(classResultId);
     }
   }
 }

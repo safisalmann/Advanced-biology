@@ -1,6 +1,6 @@
 import type { Timestamp } from 'firebase/firestore';
 
-export type AppPage = 'home' | 'success' | 'admin';
+export type AppPage = 'home' | 'success' | 'exam' | 'login' | 'admin';
 
 export type ExamWindowStatus = 'upcoming' | 'live' | 'ended' | 'expired';
 
@@ -50,6 +50,7 @@ export interface ExamResultDoc {
   userId: string;
   studentName: string;
   rollNumber: string;
+  mobileNumber?: string;
   score: number;
   maxScore: number;
   correctCount: number;
@@ -84,14 +85,61 @@ export interface SuccessStudent {
   featured: boolean;
 }
 
+export interface EventGuest {
+  name: string;
+  role: string;
+  credentials: string;
+  isChiefGuest?: boolean;
+}
+
+export interface EventAchiever {
+  merit: string;
+  name: string;
+}
+
 export interface CoachingEvent {
   id: string;
   title: string;
+  subtitle?: string;
   dateLabel: string;
   timeLabel: string;
   location: string;
   category: string;
   summary: string;
+  posterImage?: string;
+  detailImage?: string;
+  mcqTopics?: { batch: string; syllabus: string }[];
+  prizes?: string[];
+  guests?: EventGuest[];
+  achievers?: EventAchiever[];
+  contacts?: string[];
+}
+
+export type MaterialType = 'pdf' | 'video' | 'note' | 'link';
+
+export interface MaterialDoc {
+  id: string;
+  title: string;
+  subject: string;
+  description: string;
+  url: string;
+  type: MaterialType;
+  createdBy: string;
+  createdAt?: Timestamp | Date | null;
+}
+
+export interface ClassResultDoc {
+  id: string;
+  title: string;
+  subject: string;
+  studentName: string;
+  rollNumber: string;
+  score: number;
+  totalMarks: number;
+  rank: string;
+  examDate: string;
+  createdBy: string;
+  createdAt?: Timestamp | Date | null;
 }
 
 export interface BatchSchedule {

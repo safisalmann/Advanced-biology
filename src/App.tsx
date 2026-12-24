@@ -7,10 +7,12 @@ import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { HomePage } from './components/HomePage';
 import { MedicalSuccessPage } from './components/MedicalSuccessPage';
+import { ExamSection } from './components/ExamSection';
+import { LoginPage } from './components/LoginPage';
 import { AdminPanel } from './components/AdminPanel';
 import { OfflineIndicator } from './components/OfflineIndicator';
 
-const SCROLL_SECTIONS = ['events', 'exams', 'batch-time', 'about', 'contact'];
+const SCROLL_SECTIONS = ['events', 'exams', 'batch-time', 'contact'];
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState<AppPage>('home');
@@ -99,17 +101,35 @@ export default function App() {
       <div className="flex-1">
         {currentPage === 'home' && (
           <HomePage
-            user={user}
-            authReady={authReady}
             onOpenSuccessPage={() => navigatePage('success')}
-            onScrollToExams={() => scrollToSection('exams')}
+            onOpenExamPage={() => navigatePage('exam')}
           />
         )}
 
         {currentPage === 'success' && (
           <MedicalSuccessPage
             onBackHome={() => navigatePage('home')}
-            onGoExams={() => scrollToSection('exams')}
+            onGoExams={() => navigatePage('exam')}
+          />
+        )}
+
+        {currentPage === 'exam' && (
+          <ExamSection
+            user={user}
+            authReady={authReady}
+            onBackHome={() => navigatePage('home')}
+            onOpenDashboard={() => navigatePage('login')}
+          />
+        )}
+
+        {currentPage === 'login' && (
+          <LoginPage
+            user={user}
+            authReady={authReady}
+            isAdmin={isAdmin}
+            onBackHome={() => navigatePage('home')}
+            onOpenExamPage={() => navigatePage('exam')}
+            onOpenAdminLogin={() => navigatePage('admin')}
           />
         )}
 
@@ -120,6 +140,7 @@ export default function App() {
             isAdmin={isAdmin}
             checkingAdmin={checkingAdmin}
             onBackHome={() => navigatePage('home')}
+            onOpenStudentLogin={() => navigatePage('login')}
           />
         )}
       </div>

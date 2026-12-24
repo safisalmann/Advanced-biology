@@ -154,6 +154,7 @@ function escapeCsvCell(value: string | number | boolean): string {
 export function exportResultsToCSV(results: ExamResultDoc[], fileLabel = 'advanced-biology-results'): void {
   const headers = [
     'নাম (Name)',
+    'মোবাইল নম্বর (Mobile)',
     'রোল নম্বর (Roll)',
     'পরীক্ষা (Exam)',
     'প্রাপ্ত নম্বর (Score)',
@@ -169,7 +170,8 @@ export function exportResultsToCSV(results: ExamResultDoc[], fileLabel = 'advanc
 
   const rows = results.map((r) => [
     r.studentName,
-    r.rollNumber,
+    r.mobileNumber || '—',
+    r.rollNumber || '—',
     r.examTitle,
     r.score,
     r.maxScore,
@@ -203,6 +205,7 @@ function escapeXml(value: string | number | boolean): string {
 export function exportResultsToExcel(results: ExamResultDoc[], fileLabel = 'advanced-biology-results'): void {
   const headers = [
     'নাম (Name)',
+    'মোবাইল নম্বর (Mobile)',
     'রোল নম্বর (Roll)',
     'পরীক্ষা (Exam)',
     'প্রাপ্ত নম্বর (Score)',
@@ -220,7 +223,8 @@ export function exportResultsToExcel(results: ExamResultDoc[], fileLabel = 'adva
     .map(
       (r) => `<tr>
         <td>${escapeXml(r.studentName)}</td>
-        <td>${escapeXml(r.rollNumber)}</td>
+        <td>${escapeXml(r.mobileNumber || '—')}</td>
+        <td>${escapeXml(r.rollNumber || '—')}</td>
         <td>${escapeXml(r.examTitle)}</td>
         <td>${escapeXml(r.score)}</td>
         <td>${escapeXml(r.maxScore)}</td>

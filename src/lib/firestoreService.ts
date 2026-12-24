@@ -15,9 +15,12 @@ import { auth, db, handleFirestoreError, isBootstrapAdmin } from './firebase';
 import {
   OperationType,
   type AdminSettingsDoc,
+  type ClassResultDoc,
   type ExamDoc,
   type ExamDraftInput,
   type ExamResultDoc,
+  type MaterialDoc,
+  type MaterialType,
 } from '../types';
 import { sanitizeIdSegment } from './examUtils';
 import { SAMPLE_BIOLOGY_EXAMS } from '../data/coachingData';
@@ -25,6 +28,8 @@ import { SAMPLE_BIOLOGY_EXAMS } from '../data/coachingData';
 const EXAMS_COLLECTION = 'exams';
 const RESULTS_COLLECTION = 'results';
 const SETTINGS_COLLECTION = 'settings';
+const MATERIALS_COLLECTION = 'materials';
+const CLASS_RESULTS_COLLECTION = 'classResults';
 const ADMIN_SETTINGS_DOC_ID = 'admin_config';
 
 export async function checkUserIsAdmin(): Promise<boolean> {
@@ -167,6 +172,7 @@ export async function submitExamResult(params: {
   exam: ExamDoc;
   studentName: string;
   rollNumber: string;
+  mobileNumber: string;
   score: number;
   maxScore: number;
   correctCount: number;
@@ -189,6 +195,7 @@ export async function submitExamResult(params: {
     userId: uid,
     studentName: params.studentName.trim().slice(0, 100),
     rollNumber: params.rollNumber.trim().slice(0, 40),
+    mobileNumber: params.mobileNumber.trim().slice(0, 24),
     score: Number(params.score.toFixed(2)),
     maxScore: params.maxScore,
     correctCount: params.correctCount,
@@ -318,4 +325,125 @@ export async function seedSampleBiologyExams(): Promise<number> {
     created += 1;
   }
   return created;
+}
+
+export async function fetchMaterials(): Promise<MaterialDoc[]> {
+  try {
+    const q = query(collection(db, MATERIALS_COLLECTION), limit(100));
+    const snap = await getDocs(q);
+    const list = snap.docs.map((d) => ({
+      id: d.id,
+      ...(d.data() as Omit<MaterialDoc, 'id'>),
+    }));
+    return list.sort((a, b) => {
+      const am = a.createdAt && 'toMillis' in a.createdAt ? a.createdAt.toMillis() : 0;
+      const bm = b.createdAt && 'toMillis' in b.createdAt ? b.createdAt.toMillis() : 0;
+      return bm - am;
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, MATERIALS_COLLECTION);
+  }
+}
+
+export async function createMaterial(input: {
+  title: string;
+  subject: string;
+  description: string;
+  url: string;
+  type: MaterialType;
+}): Promise<string> {
+  const uid = auth.currentUser?.uid;
+  if (!uid) throw new Error('অ্যাডমিন লগইন প্রয়োজন।');
+
+  const trimmedUrl = input.url.trim();
+  if (!trimmedUrl.startsWith('https://')) {
+    throw new Error('লিংক অবশ্যই https:// দিয়ে শুরু হতে হবে।');
+  }
+
+  const materialId = sanitizeIdSegment('mat');
+  const payload = {
+    title: input.title.trim().slice(0, 160),
+    subject: input.subject.trim().slice(0, 100),
+    description: input.description.trim().slice(0, 500),
+    url: trimmedUrl.slice(0, 500),
+    type: input.type,
+    createdBy: uid,
+    createdAt: serverTimestamp(),
+  };
+
+  try {
+    await setDoc(doc(db, MATERIALS_COLLECTION, materialId), payload);
+    return materialId;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, `${MATERIALS_COLLECTION}/${materialId}`);
+  }
+}
+
+export async function deleteMaterial(materialId: string): Promise<void> {
+  try {
+    await deleteDoc(doc(db, MATERIALS_COLLECTION, materialId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `${MATERIALS_COLLECTION}/${materialId}`);
+  }
+}
+
+export async function fetchClassResults(): Promise<ClassResultDoc[]> {
+  try {
+    const q = query(collection(db, CLASS_RESULTS_COLLECTION), limit(200));
+    const snap = await getDocs(q);
+    const list = snap.docs.map((d) => ({
+      id: d.id,
+      ...(d.data() as Omit<ClassResultDoc, 'id'>),
+    }));
+    return list.sort((a, b) => {
+      const am = a.createdAt && 'toMillis' in a.createdAt ? a.createdAt.toMillis() : 0;
+      const bm = b.createdAt && 'toMillis' in b.createdAt ? b.createdAt.toMillis() : 0;
+      return bm - am;
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, CLASS_RESULTS_COLLECTION);
+  }
+}
+
+export async function createClassResult(input: {
+  title: string;
+  subject: string;
+  studentName: string;
+  rollNumber: string;
+  score: number;
+  totalMarks: number;
+  rank: string;
+  examDate: string;
+}): Promise<string> {
+  const uid = auth.currentUser?.uid;
+  if (!uid) throw new Error('অ্যাডমিন লগইন প্রয়োজন।');
+
+  const classResultId = sanitizeIdSegment('cres');
+  const payload = {
+    title: input.title.trim().slice(0, 160),
+    subject: input.subject.trim().slice(0, 100),
+    studentName: input.studentName.trim().slice(0, 100),
+    rollNumber: input.rollNumber.trim().slice(0, 40),
+    score: Number(input.score),
+    totalMarks: Math.max(1, Number(input.totalMarks)),
+    rank: input.rank.trim().slice(0, 40),
+    examDate: input.examDate.trim().slice(0, 40),
+    createdBy: uid,
+    createdAt: serverTimestamp(),
+  };
+
+  try {
+    await setDoc(doc(db, CLASS_RESULTS_COLLECTION, classResultId), payload);
+    return classResultId;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, `${CLASS_RESULTS_COLLECTION}/${classResultId}`);
+  }
+}
+
+export async function deleteClassResult(classResultId: string): Promise<void> {
+  try {
+    await deleteDoc(doc(db, CLASS_RESULTS_COLLECTION, classResultId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `${CLASS_RESULTS_COLLECTION}/${classResultId}`);
+  }
 }

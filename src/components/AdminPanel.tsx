@@ -15,14 +15,27 @@ import {
   Trash2,
 } from 'lucide-react';
 import type { User } from 'firebase/auth';
-import type { ExamDoc, ExamDraftInput, ExamResultDoc } from '../types';
+import type {
+  ClassResultDoc,
+  ExamDoc,
+  ExamDraftInput,
+  ExamResultDoc,
+  MaterialDoc,
+  MaterialType,
+} from '../types';
 import {
+  createClassResult,
   createExamInFirestore,
+  createMaterial,
+  deleteClassResult,
   deleteExamFromFirestore,
+  deleteMaterial,
   deleteResultFromFirestore,
   fetchAdminSettings,
   fetchAllExamsForAdmin,
   fetchAllResultsForAdmin,
+  fetchClassResults,
+  fetchMaterials,
   saveAdminSettings,
   seedSampleBiologyExams,
   toggleExamPublished,
@@ -46,9 +59,10 @@ interface AdminPanelProps {
   isAdmin: boolean;
   checkingAdmin: boolean;
   onBackHome: () => void;
+  onOpenStudentLogin?: () => void;
 }
 
-type AdminTab = 'exams' | 'maker' | 'results' | 'setup';
+type AdminTab = 'exams' | 'maker' | 'results' | 'content' | 'setup';
 
 export const AdminPanel: React.FC<AdminPanelProps> = ({
   user,
@@ -56,10 +70,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   isAdmin,
   checkingAdmin,
   onBackHome,
+  onOpenStudentLogin,
 }) => {
   const [tab, setTab] = useState<AdminTab>('exams');
   const [exams, setExams] = useState<ExamDoc[]>([]);
   const [results, setResults] = useState<ExamResultDoc[]>([]);
+  const [materials, setMaterials] = useState<MaterialDoc[]>([]);
+  const [classResults, setClassResults] = useState<ClassResultDoc[]>([]);
   const [selectedExamFilter, setSelectedExamFilter] = useState<string>('all');
   const [editingExam, setEditingExam] = useState<ExamDoc | null>(null);
   const [loadingData, setLoadingData] = useState(false);
@@ -75,18 +92,41 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [pinError, setPinError] = useState('');
   const [signingIn, setSigningIn] = useState(false);
 
+  // Study material form
+  const [matTitle, setMatTitle] = useState('');
+  const [matSubject, setMatSubject] = useState('');
+  const [matType, setMatType] = useState<MaterialType>('pdf');
+  const [matUrl, setMatUrl] = useState('');
+  const [matDesc, setMatDesc] = useState('');
+  const [savingMat, setSavingMat] = useState(false);
+
+  // Class test result form
+  const [crTitle, setCrTitle] = useState('');
+  const [crSubject, setCrSubject] = useState('');
+  const [crName, setCrName] = useState('');
+  const [crRoll, setCrRoll] = useState('');
+  const [crScore, setCrScore] = useState('');
+  const [crTotal, setCrTotal] = useState('30');
+  const [crRank, setCrRank] = useState('');
+  const [crDate, setCrDate] = useState('');
+  const [savingCr, setSavingCr] = useState(false);
+
   const loadAdminWorkspace = useCallback(async () => {
     if (!isAdmin) return;
     setLoadingData(true);
     setErrorMessage('');
     try {
-      const [examList, resultList, settings] = await Promise.all([
+      const [examList, resultList, matList, crList, settings] = await Promise.all([
         fetchAllExamsForAdmin(),
         fetchAllResultsForAdmin(selectedExamFilter),
+        fetchMaterials().catch(() => [] as MaterialDoc[]),
+        fetchClassResults().catch(() => [] as ClassResultDoc[]),
         fetchAdminSettings().catch(() => null),
       ]);
       setExams(examList);
       setResults(resultList);
+      setMaterials(matList);
+      setClassResults(crList);
       if (settings) {
         setPinEnabled(Boolean(settings.pinEnabled));
         setPinHash(settings.pinHash || '');
@@ -204,6 +244,75 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     if (!enabled) setPinUnlocked(true);
   };
 
+  const handleAddMaterial = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMessage('');
+    setStatusMessage('');
+    setSavingMat(true);
+    try {
+      await createMaterial({
+        title: matTitle,
+        subject: matSubject || 'Biology',
+        description: matDesc,
+        url: matUrl,
+        type: matType,
+      });
+      setMatTitle('');
+      setMatSubject('');
+      setMatUrl('');
+      setMatDesc('');
+      setStatusMessage('নতুন স্টাডি ম্যাটেরিয়াল যুক্ত করা হয়েছে।');
+      await loadAdminWorkspace();
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'ম্যাটেরিয়াল যোগ করতে সমস্যা হয়েছে।');
+    } finally {
+      setSavingMat(false);
+    }
+  };
+
+  const handleDeleteMaterial = async (mat: MaterialDoc) => {
+    if (!window.confirm(`"${mat.title}" মুছে ফেলবেন?`)) return;
+    await deleteMaterial(mat.id);
+    setStatusMessage('ম্যাটেরিয়াল মুছে ফেলা হয়েছে।');
+    await loadAdminWorkspace();
+  };
+
+  const handleAddClassResult = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMessage('');
+    setStatusMessage('');
+    setSavingCr(true);
+    try {
+      await createClassResult({
+        title: crTitle,
+        subject: crSubject || 'Biology',
+        studentName: crName,
+        rollNumber: crRoll,
+        score: Number(crScore),
+        totalMarks: Number(crTotal || 30),
+        rank: crRank,
+        examDate: crDate,
+      });
+      setCrName('');
+      setCrRoll('');
+      setCrScore('');
+      setCrRank('');
+      setStatusMessage('ক্লাস টেস্ট রেজাল্ট যুক্ত করা হয়েছে।');
+      await loadAdminWorkspace();
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'ক্লাস রেজাল্ট যোগ করতে সমস্যা হয়েছে।');
+    } finally {
+      setSavingCr(false);
+    }
+  };
+
+  const handleDeleteClassResult = async (cr: ClassResultDoc) => {
+    if (!window.confirm(`${cr.studentName}-এর ক্লাস রেজাল্ট মুছে ফেলবেন?`)) return;
+    await deleteClassResult(cr.id);
+    setStatusMessage('ক্লাস রেজাল্ট মুছে ফেলা হয়েছে।');
+    await loadAdminWorkspace();
+  };
+
   const summary = useMemo(() => {
     if (results.length === 0) {
       return { total: 0, avg: 0, highest: 0 };
@@ -260,10 +369,19 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           >
             পপআপ বন্ধ হয়ে গেলে Redirect দিয়ে লগইন করুন
           </button>
+          {onOpenStudentLogin && (
+            <button
+              type="button"
+              onClick={onOpenStudentLogin}
+              className="mt-3 w-full min-h-[40px] rounded-xl text-sm font-medium text-blue-600 hover:bg-blue-50 cursor-pointer"
+            >
+              শিক্ষার্থী লগইনে ফিরে যান (Student Login)
+            </button>
+          )}
           <button
             type="button"
             onClick={onBackHome}
-            className="mt-2 w-full min-h-[42px] rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 cursor-pointer"
+            className="mt-1 w-full min-h-[42px] rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 cursor-pointer"
           >
             হোম পেজে ফিরে যান
           </button>
@@ -391,6 +509,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 { id: 'exams', label: `পরীক্ষাসমূহ (${exams.length})` },
                 { id: 'maker', label: editingExam ? 'পরীক্ষা সম্পাদনা' : 'MCQ মেকার' },
                 { id: 'results', label: `ফলাফল শিট (${results.length})` },
+                { id: 'content', label: `ম্যাটেরিয়াল ও ক্লাস রেজাল্ট (${materials.length + classResults.length})` },
                 { id: 'setup', label: 'সেটআপ ও পিন' },
               ] as const
             ).map((item) => (
@@ -630,6 +749,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     <tr>
                       <th className="px-4 py-3">#</th>
                       <th className="px-4 py-3">শিক্ষার্থীর নাম</th>
+                      <th className="px-4 py-3">মোবাইল</th>
                       <th className="px-4 py-3">রোল</th>
                       <th className="px-4 py-3">পরীক্ষা</th>
                       <th className="px-4 py-3">স্কোর</th>
@@ -644,7 +764,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       <tr key={r.id} className="hover:bg-slate-50/70">
                         <td className="px-4 py-3 font-medium text-slate-500">{idx + 1}</td>
                         <td className="px-4 py-3 font-semibold text-slate-900 whitespace-nowrap">{r.studentName}</td>
-                        <td className="px-4 py-3 text-slate-700 whitespace-nowrap">{r.rollNumber}</td>
+                        <td className="px-4 py-3 text-slate-700 whitespace-nowrap">{r.mobileNumber || '—'}</td>
+                        <td className="px-4 py-3 text-slate-700 whitespace-nowrap">{r.rollNumber || '—'}</td>
                         <td className="px-4 py-3 text-slate-600 min-w-[160px]">{r.examTitle}</td>
                         <td className="px-4 py-3 font-bold text-emerald-800 whitespace-nowrap">
                           {r.score} / {r.maxScore}
@@ -677,7 +798,205 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           </div>
         )}
 
-        {/* TAB 4: SETUP GUIDE & PIN */}
+        {/* TAB 4: MATERIALS & CLASS RESULTS */}
+        {tab === 'content' && (
+          <div className="grid gap-8 lg:grid-cols-2">
+            {/* Study Materials Manager */}
+            <section className="space-y-5">
+              <div className="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6">
+                <h2 className="text-lg font-bold text-slate-900">স্টাডি ম্যাটেরিয়াল যোগ করুন</h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  লগইন করা শিক্ষার্থীরা ড্যাশবোর্ডে এই PDF, নোট ও ভিডিও দেখতে পারবে।
+                </p>
+                <form onSubmit={handleAddMaterial} className="mt-4 space-y-3">
+                  <input
+                    type="text"
+                    required
+                    value={matTitle}
+                    onChange={(e) => setMatTitle(e.target.value)}
+                    placeholder="শিরোনাম (যেমন: কোষ রসায়ন লেকচার শিট)"
+                    className="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 text-sm"
+                  />
+                  <div className="grid grid-cols-2 gap-3">
+                    <input
+                      type="text"
+                      required
+                      value={matSubject}
+                      onChange={(e) => setMatSubject(e.target.value)}
+                      placeholder="বিষয় / অধ্যায়"
+                      className="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 text-sm"
+                    />
+                    <select
+                      value={matType}
+                      onChange={(e) => setMatType(e.target.value as MaterialType)}
+                      className="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 text-sm bg-white"
+                    >
+                      <option value="pdf">PDF নোট</option>
+                      <option value="video">ভিডিও ক্লাস</option>
+                      <option value="note">লেকচার শিট</option>
+                      <option value="link">রিসোর্স লিংক</option>
+                    </select>
+                  </div>
+                  <input
+                    type="url"
+                    required
+                    value={matUrl}
+                    onChange={(e) => setMatUrl(e.target.value)}
+                    placeholder="https://... (Google Drive / YouTube লিংক)"
+                    className="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 text-sm"
+                  />
+                  <input
+                    type="text"
+                    value={matDesc}
+                    onChange={(e) => setMatDesc(e.target.value)}
+                    placeholder="সংক্ষিপ্ত বিবরণ (ঐচ্ছিক)"
+                    className="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 text-sm"
+                  />
+                  <button
+                    type="submit"
+                    disabled={savingMat}
+                    className="w-full min-h-[42px] rounded-xl bg-emerald-800 text-sm font-semibold text-white hover:bg-emerald-900 cursor-pointer"
+                  >
+                    {savingMat ? 'সংরক্ষণ হচ্ছে...' : 'ম্যাটেরিয়াল যুক্ত করুন'}
+                  </button>
+                </form>
+              </div>
+
+              <div className="space-y-2.5">
+                {materials.map((mat) => (
+                  <div key={mat.id} className="rounded-xl bg-white border border-slate-200 p-4 flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-xs text-slate-500">{mat.type.toUpperCase()} · {mat.subject}</p>
+                      <p className="text-sm font-bold text-slate-900 truncate">{mat.title}</p>
+                      <a href={mat.url} target="_blank" rel="noreferrer" className="text-xs text-blue-600 hover:underline truncate block">
+                        {mat.url}
+                      </a>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void handleDeleteMaterial(mat)}
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer"
+                      aria-label="ম্যাটেরিয়াল মুছুন"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Offline Class Results Manager */}
+            <section className="space-y-5">
+              <div className="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6">
+                <h2 className="text-lg font-bold text-slate-900">ক্লাস টেস্ট রেজাল্ট যোগ করুন</h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  কোচিংয়ের অফলাইন সাপ্তাহিক পরীক্ষার রেজাল্ট শিক্ষার্থীদের ড্যাশবোর্ডে প্রকাশ করুন।
+                </p>
+                <form onSubmit={handleAddClassResult} className="mt-4 space-y-3">
+                  <div className="grid grid-cols-2 gap-3">
+                    <input
+                      type="text"
+                      required
+                      value={crTitle}
+                      onChange={(e) => setCrTitle(e.target.value)}
+                      placeholder="পরীক্ষার নাম"
+                      className="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 text-sm"
+                    />
+                    <input
+                      type="text"
+                      required
+                      value={crSubject}
+                      onChange={(e) => setCrSubject(e.target.value)}
+                      placeholder="বিষয়"
+                      className="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 text-sm"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <input
+                      type="text"
+                      required
+                      value={crName}
+                      onChange={(e) => setCrName(e.target.value)}
+                      placeholder="শিক্ষার্থীর নাম"
+                      className="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 text-sm"
+                    />
+                    <input
+                      type="text"
+                      value={crRoll}
+                      onChange={(e) => setCrRoll(e.target.value)}
+                      placeholder="রোল (ঐচ্ছিক)"
+                      className="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 text-sm"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <input
+                      type="number"
+                      step="0.01"
+                      required
+                      value={crScore}
+                      onChange={(e) => setCrScore(e.target.value)}
+                      placeholder="স্কোর"
+                      className="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 text-sm tabular-nums"
+                    />
+                    <input
+                      type="number"
+                      min="1"
+                      required
+                      value={crTotal}
+                      onChange={(e) => setCrTotal(e.target.value)}
+                      placeholder="পূর্ণমান"
+                      className="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 text-sm tabular-nums"
+                    />
+                    <input
+                      type="text"
+                      value={crRank}
+                      onChange={(e) => setCrRank(e.target.value)}
+                      placeholder="র‍্যাংক"
+                      className="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 text-sm"
+                    />
+                    <input
+                      type="text"
+                      value={crDate}
+                      onChange={(e) => setCrDate(e.target.value)}
+                      placeholder="তারিখ"
+                      className="w-full min-h-[42px] rounded-xl border border-slate-300 px-3 text-sm"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={savingCr}
+                    className="w-full min-h-[42px] rounded-xl bg-emerald-800 text-sm font-semibold text-white hover:bg-emerald-900 cursor-pointer"
+                  >
+                    {savingCr ? 'সংরক্ষণ হচ্ছে...' : 'ক্লাস রেজাল্ট যুক্ত করুন'}
+                  </button>
+                </form>
+              </div>
+
+              <div className="space-y-2.5">
+                {classResults.map((cr) => (
+                  <div key={cr.id} className="rounded-xl bg-white border border-slate-200 p-4 flex items-center justify-between gap-3">
+                    <div className="min-w-0 tabular-nums">
+                      <p className="text-xs text-slate-500 truncate">{cr.title} · {cr.subject} {cr.examDate ? `· ${cr.examDate}` : ''}</p>
+                      <p className="text-sm font-bold text-slate-900">
+                        {cr.studentName} {cr.rollNumber ? `(${cr.rollNumber})` : ''} — <span className="text-emerald-800">{cr.score}/{cr.totalMarks}</span> {cr.rank ? `· ${cr.rank}` : ''}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void handleDeleteClassResult(cr)}
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer"
+                      aria-label="ক্লাস রেজাল্ট মুছুন"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </div>
+        )}
+
+        {/* TAB 5: SETUP GUIDE & PIN */}
         {tab === 'setup' && (
           <AdminSetupGuide pinEnabled={pinEnabled} onSavePinSettings={handleSavePinSettings} />
         )}
